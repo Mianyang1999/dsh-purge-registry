@@ -106,7 +106,7 @@
         "proot"
       ],
       "dist": {
-        "tarball": "https://github.com/NANA7MI0/dsh-purge-go/releases/download/v0.9.1/dsh-go-purge-0.9.1.tgz",
+        "tarball": "https://mianyang1999.github.io/dsh-purge-registry/v/0.9.1/dsh-go-purge-0.9.1.tgz",
         "integrity": "sha512-aJKEpNKww8edtBSa+QlaWiBY6hPY1fITZ19uvonEtn5AVwbUJ8BWj+0JnZMCQIQlrYir5GeYrizl/IDdhB4m0Q==",
         "shasum": "08346bfc94f7c222e6de59e2efcf1265a9190701"
       }
