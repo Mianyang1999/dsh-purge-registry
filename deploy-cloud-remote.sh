@@ -30,6 +30,8 @@ fi
 node -v 2>&1; npm -v 2>&1
 
 say "安装/升级 DSH（DeepSeek Harness，npmmirror 源）"
+npm config set registry https://registry.npmmirror.com 2>/dev/null
+npm config set fetch-retries 5 2>/dev/null
 NPM_REG="--registry=https://registry.npmmirror.com"
 if command -v dsh >/dev/null 2>&1; then
   echo "已有 dsh: $(command -v dsh)"
