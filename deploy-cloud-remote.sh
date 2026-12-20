@@ -93,29 +93,56 @@ const block = [
   '              - image',
   ''
 ].join('\n');
+// 只保留「顶层 - id: xxx」及缩进块，丢弃空数组 []、非法行、注释块
 let cur = fs.existsSync(P) ? fs.readFileSync(P, 'utf8') : '';
-// 删掉任何已有的 llm-pi-ai 块（从 '- id: llm-pi-ai' 到下一个 '- id:' 之前）
 const lines = cur.split('\n');
-const out = [];
-let skipping = false;
+const kept = [];
+let inItem = false;
 for (const l of lines) {
-  if (/^- id: llm-pi-ai/.test(l)) { skipping = true; continue; }
-  if (skipping && /^- id: /.test(l)) skipping = false;
-  if (!skipping) out.push(l);
+  if (/^\s*-\s+id:/.test(l)) { inItem = true; kept.push(l); continue; }
+  if (/^\s*$/.test(l)) { if (inItem) kept.push(l); continue; }
+  if (/^\s*#/.test(l)) continue;
+  if (/^\s+/.test(l)) { if (inItem) kept.push(l); continue; }
+  // 其它顶层行（如 []、乱码）：丢弃
+  inItem = false;
 }
-let base = out.join('\n').replace(/\n{3,}/g, '\n\n').replace(/\s*$/, '');
-fs.writeFileSync(P, base + '\n' + block);
-console.log('已重写 ' + P);
+// 去掉旧的 llm-pi-ai 块
+const out2 = [];
+let skip = false;
+for (const l of kept) {
+  if (/^\s*-\s+id: llm-pi-ai/.test(l)) { skip = true; continue; }
+  if (skip && /^\s*-\s+id:/.test(l)) skip = false;
+  if (!skip) out2.push(l);
+}
+const base = out2.join('\n').replace(/\n{3,}/g, '\n\n').replace(/\s*$/, '');
+fs.writeFileSync(P, (base ? base + '\n' : '') + block);
+console.log('已重写 ' + P + '（保留 ' + out2.length + ' 行 + 新块 ' + block.split('\n').length + ' 行）');
 MJSEOF
 node /tmp/wr.mjs "$HOME/.dsh/profiles/web/cordis.patch.yml" "$MAGPIE_KEY"
 
-say "校验配置能否被 dsh 解析"
-for i in 1 2 3; do
+say "校验配置能否被 dsh 解析（失败则回退：先修 YAML，再不行就清空 overlay）"
+for i in 1 2 3 4; do
   if timeout 90 dsh web --port 0 --host 127.0.0.1 --no-open >/tmp/dshcheck.log 2>&1; then
     echo "✔ 配置解析正常（第 $i 次）"; break
   fi
-  echo "第 $i 次失败，尾部："; tail -8 /tmp/dshcheck.log
-  node /tmp/wr.mjs "$HOME/.dsh/profiles/web/cordis.patch.yml" "$MAGPIE_KEY"
+  echo "第 $i 次失败，错误行："; grep -m2 -E "YAMLParseError|Error:" /tmp/dshcheck.log || tail -4 /tmp/dshcheck.log
+  if [ "$i" -le 2 ]; then
+    node /tmp/wr.mjs "$HOME/.dsh/profiles/web/cordis.patch.yml" "$MAGPIE_KEY"
+  else
+    echo "→ 重建最简 overlay（只留合法顶层条目）"
+    node /tmp/wr.mjs "$HOME/.dsh/profiles/web/cordis.patch.yml" "$MAGPIE_KEY"
+    # 若仍失败，最后手段：移除 overlay
+    if timeout 90 dsh web --port 0 --host 127.0.0.1 --no-open >/tmp/dshcheck.log 2>&1; then
+      echo "✔ 重建后正常"; break
+    fi
+    echo "→ 仍失败，先备份并移除 overlay"
+    cp "$HOME/.dsh/profiles/web/cordis.patch.yml" "$HOME/.dsh/profiles/web/cordis.patch.yml.bak" 2>/dev/null || true
+    rm -f "$HOME/.dsh/profiles/web/cordis.patch.yml"
+    if timeout 90 dsh web --port 0 --host 127.0.0.1 --no-open >/tmp/dshcheck.log 2>&1; then
+      echo "✔ 移除 overlay 后正常（渠道稍后用 Settings 界面加）"; break
+    fi
+    echo "!! 仍失败，日志："; tail -12 /tmp/dshcheck.log
+  fi
 done
 
 # ---------- systemd ----------
