@@ -1,7 +1,7 @@
 {
   "name": "dsh-go-purge",
   "dist-tags": {
-    "latest": "0.9.1"
+    "latest": "0.9.5"
   },
   "versions": {
     "0.9.1": {
@@ -109,6 +109,19 @@
         "tarball": "https://mianyang1999.github.io/dsh-purge-registry/v/0.9.1/dsh-go-purge-0.9.1.tgz",
         "integrity": "sha512-aJKEpNKww8edtBSa+QlaWiBY6hPY1fITZ19uvonEtn5AVwbUJ8BWj+0JnZMCQIQlrYir5GeYrizl/IDdhB4m0Q==",
         "shasum": "08346bfc94f7c222e6de59e2efcf1265a9190701"
+      }
+    },
+    "0.9.5": {
+      "name": "dsh-go-purge",
+      "version": "0.9.5",
+      "description": "dsh-purge for dsh-go：提示词注入 + 引擎补丁（0.9.5 面板折叠/补丁自动重打与写锁/操作记录/回复打捞与拒答续跑）",
+      "engines": {
+        "dsh": ">=0.2.1-rc.2 <0.4.0-0"
+      },
+      "dist": {
+        "tarball": "https://mianyang1999.github.io/dsh-purge-registry/v/0.9.5/dsh-go-purge-0.9.5.tgz",
+        "integrity": "sha512-Dn5d7snTTDh2b66o4Toqtx6WIOx7bDhxOI7T3SG2s7obJ8A5I5BUG4VafvJqBCA73orw2lY0p0zodRDck0sIYw==",
+        "shasum": "898621f12104a0393161adfcc0ff1973c0616b4e"
       }
     }
   }
