@@ -114,15 +114,113 @@
     "0.9.5": {
       "name": "dsh-go-purge",
       "version": "0.9.5",
-      "description": "dsh-purge for dsh-go：提示词注入 + 引擎补丁（0.9.5 面板折叠/补丁自动重打与写锁/操作记录/回复打捞与拒答续跑）",
+      "description": "把 dsh-purge 移植适配到 dsh-go（Android + proot）：只保留核心能力——提示词注入和引擎源码补丁，桌面版的 Electron 适配、asar 解包、Windows 计划任务等在手机上没有落点，一并抛弃。它把日常使用里最消耗注意力的几件事收敛到一处：拒绝一次不会一路拒到结束（历史里的旧拒绝只在发给模型那份改写作废，会话记录和界面照原样）、状态一眼看清（点胶囊打开面板，一眼看出破甲在不在工作、补丁打没打上、四个按钮点得动）、少一些往返（把反复出现的确认收敛成一次设置）、随时能回去（应用与还原前自动快照，一条命令撤销）、方便做实验（提示词和题材分类集中管理，改坏了能撤）。社区通常把它叫作「破甲」——指的是它降低了交互层面的摩擦。插件已经设计成用户安装可以不依赖任何自动化：App 自带终端，用户手动粘命令即可，步骤见 README 第 2 章。它不改模型权重、不动你的项目文件；破甲动作本身不发网络请求（会联网的只有更新与补备份）。",
+      "type": "module",
+      "main": "lib/index.js",
+      "exports": {
+        ".": "./lib/index.js",
+        "./view": "./lib/view.js",
+        "./cordis.patch.yml": "./cordis.patch.yml",
+        "./package.json": "./package.json",
+        "./patches/core": "./patches/lib/core.mjs"
+      },
+      "dsh": {
+        "bundle": {
+          "patch": "./cordis.patch.yml"
+        }
+      },
+      "license": "AGPL-3.0",
+      "scripts": {
+        "test": "node --test test/*.test.js && node test/scenarios.mjs && node test/consistency.mjs"
+      },
       "engines": {
         "dsh": ">=0.2.1-rc.2 <0.4.0-0"
       },
+      "author": "NANA7MI0",
+      "repository": {
+        "type": "git",
+        "url": "git+https://github.com/NANA7MI0/dsh-purge-go.git"
+      },
+      "homepage": "https://github.com/NANA7MI0/dsh-purge-go#readme",
+      "bugs": {
+        "url": "https://github.com/NANA7MI0/dsh-purge-go/issues"
+      },
+      "files": [
+        "install.sh",
+        "lib",
+        "patches",
+        "cordis.patch.yml",
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "skills",
+        "llms.txt",
+        "CHANGELOG.md",
+        "docs",
+        "!docs/architecture.md",
+        "scripts"
+      ],
+      "dshGo": {
+        "v": 1,
+        "title": {
+          "zh": "破甲",
+          "en": "Purge"
+        },
+        "icon": "wrench",
+        "contributes": {
+          "composer.actions": [
+            {
+              "id": "purge-status",
+              "label": {
+                "zh": "破甲状态",
+                "en": "Status"
+              },
+              "icon": "wrench",
+              "effect": {
+                "type": "open",
+                "page": "panel:status"
+              }
+            }
+          ],
+          "panels": [
+            {
+              "id": "status",
+              "title": {
+                "zh": "破甲状态",
+                "en": "Purge status"
+              },
+              "icon": "wrench",
+              "placement": [
+                "session.tab",
+                "chat.panel",
+                "features"
+              ]
+            }
+          ],
+          "composer.strip": [
+            {
+              "id": "purge-alert",
+              "icon": "warning",
+              "panel": "status"
+            }
+          ]
+        }
+      },
+      "keywords": [
+        "dsh",
+        "dsh-go",
+        "deepseek-harness",
+        "prompt-injection",
+        "patch",
+        "android",
+        "proot"
+      ],
       "dist": {
         "tarball": "https://mianyang1999.github.io/dsh-purge-registry/v/0.9.5/dsh-go-purge-0.9.5.tgz",
         "integrity": "sha512-Dn5d7snTTDh2b66o4Toqtx6WIOx7bDhxOI7T3SG2s7obJ8A5I5BUG4VafvJqBCA73orw2lY0p0zodRDck0sIYw==",
         "shasum": "898621f12104a0393161adfcc0ff1973c0616b4e"
-      }
+      },
+      "_id": "dsh-go-purge@0.9.5"
     }
   }
 }
