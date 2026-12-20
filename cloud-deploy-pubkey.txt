@@ -1,0 +1,1 @@
+ssh-ed25519 8N6nHxbtErWdnUezOBtQP6x5QeR2jtlPV3MRbz18vrg= dsh-cloud-deploy@phone
